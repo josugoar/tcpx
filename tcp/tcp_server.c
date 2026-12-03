@@ -39,6 +39,7 @@ int main(void)
 
     int client_fds[CLIENTS_LEN] = {0};
     size_t client_fds_len = sizeof(client_fds) / sizeof(*client_fds);
+
     for (size_t i = 0; i < client_fds_len; ++i)
     {
         client_fds[i] = -1;
@@ -50,6 +51,7 @@ int main(void)
 
     WOLFSSL *ssls[CLIENTS_LEN] = {0};
     size_t ssls_len = sizeof(ssls) / sizeof(*ssls);
+
     for (size_t i = 0; i < ssls_len; ++i)
     {
         ssls[i] = NULL;
