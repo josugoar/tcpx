@@ -17,21 +17,12 @@
 #include <wolfssl/certs_test.h>
 #include <wolfssl/ssl.h>
 
-#define CIDS_LEN 8
 #define BUF_LEN 65536
-
-typedef struct
-{
-    ngtcp2_cid cid;
-    ngtcp2_conn *conn;
-} cid_t;
 
 [[maybe_unused]] static uint8_t data[BUF_LEN] = {0};
 static size_t data_idx = 0;
 static size_t data_head = 0;
 static size_t data_tail = 0;
-
-static cid_t cids[CIDS_LEN] = {0};
 
 static int client_initial_cb(ngtcp2_conn *conn, void *user_data)
 {
@@ -274,6 +265,7 @@ static void rand_cb(uint8_t *dest, size_t destlen, const ngtcp2_rand_ctx *rand_c
 
 static int get_new_connection_id_cb(ngtcp2_conn *conn, ngtcp2_cid *cid, uint8_t *token, size_t cidlen, void *user_data)
 {
+    (void)conn;
     (void)user_data;
 
     fprintf(stderr, "D %s get_new_connection_id_cb\n", "quic");
@@ -295,51 +287,18 @@ static int get_new_connection_id_cb(ngtcp2_conn *conn, ngtcp2_cid *cid, uint8_t 
         return NGTCP2_ERR_CALLBACK_FAILURE;
     }
 
-    for (size_t i = 0; i < CIDS_LEN; ++i)
-    {
-        cid_t *quic_cid = &cids[i];
-
-        if (quic_cid->conn)
-        {
-            continue;
-        }
-
-        quic_cid->cid = *cid;
-        quic_cid->conn = conn;
-
-        return 0;
-    }
-
-    return NGTCP2_ERR_CALLBACK_FAILURE;
+    return 0;
 }
 
 static int remove_connection_id_cb(ngtcp2_conn *conn, const ngtcp2_cid *cid, void *user_data)
 {
     (void)conn;
+    (void)cid;
     (void)user_data;
 
     fprintf(stderr, "D %s remove_connection_id_cb\n", "quic");
 
-    for (size_t i = 0; i < CIDS_LEN; ++i)
-    {
-        cid_t *quic_cid = &cids[i];
-
-        if (!quic_cid->conn)
-        {
-            continue;
-        }
-
-        if (!ngtcp2_cid_eq(&quic_cid->cid, cid))
-        {
-            continue;
-        }
-
-        memset(quic_cid, 0, sizeof(*quic_cid));
-
-        return 0;
-    }
-
-    return NGTCP2_ERR_CALLBACK_FAILURE;
+    return 0;
 }
 
 static int update_key_cb(ngtcp2_conn *conn, uint8_t *rx_secret, uint8_t *tx_secret, ngtcp2_crypto_aead_ctx *rx_aead_ctx, uint8_t *rx_iv, ngtcp2_crypto_aead_ctx *tx_aead_ctx, uint8_t *tx_iv, const uint8_t *current_rx_secret, const uint8_t *current_tx_secret, size_t secretlen, void *user_data)
