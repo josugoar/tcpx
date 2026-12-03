@@ -17,9 +17,9 @@
 #include <wolfssl/certs_test.h>
 #include <wolfssl/ssl.h>
 
-#define BUF_LEN 65536
+#define DATA_LEN 65536
 
-[[maybe_unused]] static uint8_t data[BUF_LEN] = {0};
+[[maybe_unused]] static uint8_t data[DATA_LEN] = {0};
 static size_t data_idx = 0;
 static size_t data_head = 0;
 static size_t data_tail = 0;
